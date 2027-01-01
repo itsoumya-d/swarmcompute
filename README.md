@@ -214,3 +214,14 @@ npx tsc --noEmit
 ```
 
 `tests/lifecycle.test.mjs` drives the built SDK with deterministic WebSocket, RTC, and timer fakes. It covers cancellation on both task routes, leave while connecting, delayed old-session callbacks, explicit rejoin, signaling-only failure, and asynchronous WASM cancellation. No live peer, signaling service, or provider account is used; these checks do not establish real-network reachability or guest CPU isolation.
+
+## Local WasmRunner Benchmark
+
+Measured on Node `v22.23.1` (`darwin/arm64`), `100` iterations/case after warmup (full output: [results/2027-01-01.md](results/2027-01-01.md); reproduce: `npm run build && node bench/run.mjs`):
+
+| Case | p50 (ms) | p95 (ms) | Tasks/sec | Expected Outcome |
+| --- | ---: | ---: | ---: | ---: |
+| ECHO (64 B payload) | 0.138 | 0.467 | 4475 | 100/100 |
+| ECHO (4 KB payload) | 0.159 | 0.393 | 4871 | 100/100 |
+| OWN_MEMORY (rejected) | 0.066 | 0.185 | 11708 | 100/100 |
+| NO_RUN (rejected) | 0.141 | 0.316 | 5831 | 100/100 |
